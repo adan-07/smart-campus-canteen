@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Campus Canteen & Meal Pre-Order System — Complete Interactive Prototype</title>
+<style>
+  :root {
+    --navy: #0f172a;
+    --slate: #1e293b;
+    --border: #cbd5e1;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --green-soft: #dcfce7;
+    --amber: #f59e0b;
+    --amber-soft: #fef9c3;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --blue: #2563eb;
+    --blue-soft: #dbeafe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: var(--bg); color: #0f172a; display: flex; min-height: 100vh; }
+
+  /* Left Navigation Sidebar */
+  .sidebar {
+    width: 310px;
+    background: var(--navy);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    border-right: 1px solid #334155;
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 16px;
+    background: #020617;
+    border-bottom: 1px solid #334155;
+  }
+  .sidebar-header h1 { font-size: 15px; font-weight: 700; color: #ffffff; }
+  .sidebar-header p { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+  .uc-group { padding: 10px 12px 4px; font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-btn {
+    display: block;
+    width: calc(100% - 16px);
+    margin: 2px 8px;
+    padding: 8px 10px;
+    text-align: left;
+    background: transparent;
+    color: #cbd5e1;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .nav-btn:hover { background: #1e293b; color: #ffffff; }
+  .nav-btn.active { background: #2563eb; color: #ffffff; font-weight: 600; }
+  .badge-mini {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-right: 5px;
+  }
+  .b-norm { background: #14532d; color: #86efac; }
+  .b-alt { background: #713f12; color: #fde047; }
+  .b-exc { background: #7f1d1d; color: #fca5a5; }
+
+  /* Main Canvas Area */
+  .main {
+    flex: 1;
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .topbar-meta {
+    width: 100%;
+    max-width: 1060px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 12px;
+    background: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .flow-switcher { display: flex; gap: 6px; flex-wrap: wrap; }
+  .flow-pill {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 5px;
+    border: 1px solid #94a3b8;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .flow-pill:hover { background: #e2e8f0; }
+
+  /* Screen Frame */
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 1060px;
+    background: var(--card);
+    border: 2px solid #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  .screen.active { display: block; }
+
+  .screen-header {
+    background: #090d16;
+    color: #ffffff;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .screen-header h2 { font-size: 15px; font-weight: 600; }
+  .flow-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+  .tag-normal { color: #4ade80; }
+  .tag-alt { color: #facc15; }
+  .tag-exc { color: #f87171; }
+
+  .screen-body { padding: 24px 28px; }
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #0f172a; }
+  .sub-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; color: #1e293b; }
+
+  /* Common UI Controls */
+  .banner-qr {
+    border: 1.5px solid #475569;
+    background: #f1f5f9;
+    padding: 12px 16px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .select-box, .input-box {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #475569;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #ffffff;
+    margin-bottom: 18px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  .menu-card {
+    border: 1.5px solid #334155;
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 130px;
+  }
+  .menu-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .menu-top h3 { font-size: 15px; font-weight: 700; }
+  .menu-cat { font-size: 12px; color: #475569; margin-top: 3px; }
+  .stock-in { color: #16a34a; font-size: 11px; font-weight: 700; }
+  .stock-out { color: #dc2626; font-size: 11px; font-weight: 700; }
+  .menu-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+  .price-txt { font-size: 14px; font-weight: 700; }
+
+  /* Buttons */
+  .btn {
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: 0.15s;
+  }
+  .btn-dark { background: #0f172a; color: #ffffff; }
+  .btn-dark:hover { background: #334155; }
+  .btn-disabled { background: #94a3b8; color: #f8fafc; cursor: not-allowed; }
+  .btn-green { background: #16a34a; color: #ffffff; }
+  .btn-green:hover { background: #15803d; }
+  .btn-blue { background: #2563eb; color: #ffffff; }
+  .btn-blue:hover { background: #1d4ed8; }
+  .btn-amber { background: #f59e0b; color: #ffffff; }
+  .btn-red { background: #dc2626; color: #ffffff; }
+  .btn-outline { background: #ffffff; color: #0f172a; border-color: #334155; }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-muted { background: #cbd5e1; color: #1e293b; border-color: #64748b; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th, td { border: 1.5px solid #475569; padding: 12px 14px; font-size: 13px; text-align: left; }
+  th { background: #e2e8f0; font-weight: 700; }
+  .total-row td { font-weight: 700; background: #f8fafc; font-size: 14px; }
+
+  /* Slot Cards */
+  .slot-card {
+    border: 1.5px solid #22c55e;
+    background: #f0fdf4;
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .slot-card.full {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+  .slot-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .slot-card p { font-size: 12px; margin-bottom: 14px; }
+
+  /* Alert Boxes */
+  .alert-exc {
+    border: 1.5px solid #dc2626;
+    background: #fee2e2;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .alert-exc h3 { color: #b91c1c; font-size: 16px; margin-bottom: 8px; }
+  .alert-exc p { font-size: 13px; color: #1e293b; margin-bottom: 14px; }
+
+  .alert-alt {
+    border: 1.5px solid #eab308;
+    background: #fef9c3;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .alert-alt strong { color: #854d0e; }
+
+  /* Payment Methods */
+  .pay-methods { display: flex; gap: 14px; margin: 10px 0 18px; flex-wrap: wrap; }
+  .pay-opt {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1.5px solid #475569;
+    border-radius: 6px;
+    background: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .pay-opt.selected { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+  .pay-opt.busy { border-color: #dc2626; background: #fef2f2; color: #b91c1c; }
+
+  /* Status Tracker */
+  .confirm-box {
+    border: 1.5px solid #16a34a;
+    background: #ecfdf5;
+    border-radius: 8px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .step-box {
+    border: 1.5px solid #64748b;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .step-box.active-step {
+    border: 2px solid #7c3aed;
+    background: #f3e8ff;
+  }
+
+  /* Receipt Card */
+  .receipt-card {
+    max-width: 480px;
+    margin: 0 auto;
+    border: 2px solid #1e3a8a;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .receipt-head {
+    background: #1e3a8a;
+    color: #ffffff;
+    padding: 14px;
+    text-align: center;
+  }
+  .receipt-success {
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: 700;
+    text-align: center;
+    padding: 8px;
+    margin: 12px 16px;
+    border-radius: 20px;
+    border: 1px solid #16a34a;
+    font-size: 13px;
+  }
+  .receipt-meta { padding: 8px 18px; font-size: 13px; line-height: 1.7; }
+  .stat-card {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card h4 { font-size: 13px; color: #334155; margin-bottom: 6px; }
+  .stat-card .num { font-size: 20px; font-weight: 800; }
+
+  .footer-nav {
+    margin-top: 16px;
+    width: 100%;
+    max-width: 1060px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR NAVIGATION FOR ALL 26 PAGES -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h1>Smart Campus Canteen</h1>
+    <p>Complete Prototype (26 Screens • UC-1 to UC-10)</p>
+  </div>
+
+  <div class="uc-group">UC-1: Scan QR & View Menu</div>
+  <button class="nav-btn active" data-page="p1" onclick="showPage('p1')"><span class="badge-mini b-norm">N</span>1. QR Landing & Menu</button>
+  <button class="nav-btn" data-page="p2" onclick="showPage('p2')"><span class="badge-mini b-exc">E</span>2. Invalid QR Code (1.1.E1)</button>
+
+  <div class="uc-group">UC-2: Cart & Break Slot</div>
+  <button class="nav-btn" data-page="p3" onclick="showPage('p3')"><span class="badge-mini b-norm">N</span>3. Select Items & Slot</button>
+  <button class="nav-btn" data-page="p4" onclick="showPage('p4')"><span class="badge-mini b-alt">A</span>4. Slot Full (2.1)</button>
+  <button class="nav-btn" data-page="p5" onclick="showPage('p5')"><span class="badge-mini b-exc">E</span>5. Out of Stock / Full (2.1.E1)</button>
+
+  <div class="uc-group">UC-3: Student Info & Pay</div>
+  <button class="nav-btn" data-page="p6" onclick="showPage('p6')"><span class="badge-mini b-norm">N</span>6. Enter Info & Pay Online</button>
+  <button class="nav-btn" data-page="p7" onclick="showPage('p7')"><span class="badge-mini b-alt">A</span>7. Wallet Busy (3.1)</button>
+  <button class="nav-btn" data-page="p8" onclick="showPage('p8')"><span class="badge-mini b-exc">E</span>8. Payment Failed (3.1.E1)</button>
+
+  <div class="uc-group">UC-4: Digital Receipt & Status</div>
+  <button class="nav-btn" data-page="p9" onclick="showPage('p9')"><span class="badge-mini b-norm">N</span>9. Digital Receipt & Status</button>
+  <button class="nav-btn" data-page="p12" onclick="showPage('p12')"><span class="badge-mini b-norm">R</span>12. Digital Payment Receipt</button>
+  <button class="nav-btn" data-page="p13" onclick="showPage('p13')"><span class="badge-mini b-alt">A</span>13. Live Status (Alt)</button>
+  <button class="nav-btn" data-page="p14" onclick="showPage('p14')"><span class="badge-mini b-exc">E</span>14. Connection Error (4.1.E1)</button>
+
+  <div class="uc-group">UC-5: Modify / Cancel Order</div>
+  <button class="nav-btn" data-page="p10" onclick="showPage('p10')"><span class="badge-mini b-norm">N</span>10. Modify or Cancel Order</button>
+  <button class="nav-btn" data-page="p15" onclick="showPage('p15')"><span class="badge-mini b-alt">A</span>15. Modify/Cancel (Alt)</button>
+  <button class="nav-btn" data-page="p16" onclick="showPage('p16')"><span class="badge-mini b-exc">E</span>16. Order Lock Error (5.1.E1)</button>
+
+  <div class="uc-group">UC-6: Menu & Stock Control</div>
+  <button class="nav-btn" data-page="p11" onclick="showPage('p11')"><span class="badge-mini b-norm">N</span>11. Menu & Stock Control</button>
+  <button class="nav-btn" data-page="p17" onclick="showPage('p17')"><span class="badge-mini b-alt">A</span>17. Existing Item Edit (6.1)</button>
+  <button class="nav-btn" data-page="p18" onclick="showPage('p18')"><span class="badge-mini b-exc">E</span>18. Invalid Details (6.1.E1)</button>
+
+  <div class="uc-group">UC-7: Kitchen Queue</div>
+  <button class="nav-btn" data-page="p19" onclick="showPage('p19')"><span class="badge-mini b-norm">N</span>19. Kitchen Pre-Orders Queue</button>
+  <button class="nav-btn" data-page="p20" onclick="showPage('p20')"><span class="badge-mini b-exc">E</span>20. Queue Empty (7.1.E1)</button>
+
+  <div class="uc-group">UC-8: Token Verification</div>
+  <button class="nav-btn" data-page="p21" onclick="showPage('p21')"><span class="badge-mini b-norm">N</span>21. Pickup Token Verification</button>
+  <button class="nav-btn" data-page="p22" onclick="showPage('p22')"><span class="badge-mini b-exc">E</span>22. Invalid/Used Token (8.1.E1)</button>
+
+  <div class="uc-group">UC-9: Break Slot Capacity</div>
+  <button class="nav-btn" data-page="p23" onclick="showPage('p23')"><span class="badge-mini b-norm">N</span>23. Break Slot Capacity</button>
+  <button class="nav-btn" data-page="p24" onclick="showPage('p24')"><span class="badge-mini b-exc">E</span>24. Invalid Slot Limit (9.1.E1)</button>
+
+  <div class="uc-group">UC-10: Daily Sales Summary</div>
+  <button class="nav-btn" data-page="p25" onclick="showPage('p25')"><span class="badge-mini b-norm">N</span>25. Daily Sales Summary</button>
+  <button class="nav-btn" data-page="p26" onclick="showPage('p26')"><span class="badge-mini b-exc">E</span>26. No Records Found (10.1.E1)</button>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div class="topbar-meta">
+    <div class="flow-switcher">
+      <button class="flow-pill" onclick="showPage('p1')">Start (UC-1)</button>
+      <button class="flow-pill" onclick="showPage('p9')">Tracker (UC-4)</button>
+      <button class="flow-pill" onclick="showPage('p11')">Admin Menu (UC-6)</button>
+      <button class="flow-pill" onclick="showPage('p19')">Kitchen (UC-7)</button>
+      <button class="flow-pill" onclick="showPage('p21')">Counter (UC-8)</button>
+      <button class="flow-pill" onclick="showPage('p23')">Slots (UC-9)</button>
+      <button class="flow-pill" onclick="showPage('p25')">Sales (UC-10)</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1: UC-1 Normal -->
+  <section id="p1" class="screen active">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — QR Landing & Menu</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="banner-qr">
+        <span>✓ QR Verified: Classroom B-12 (No Login Required)</span>
+        <span>Loaded in 1.2s</span>
+      </div>
+      <label class="sub-label">Select Campus Canteen:</label>
+      <select class="select-box">
+        <option>Main Student Canteen Counter</option>
+        <option>CS Block Express Counter</option>
+      </select>
+      <div class="section-title" style="font-size:15px;">Daily Menu — Main Student Canteen Counter</div>
+      <div class="grid-2">
+        <div class="menu-card">
+          <div class="menu-top">
+            <div><h3>Chicken Biryani</h3><div class="menu-cat">Category: Desi Meals</div></div>
+            <span class="stock-in">IN STOCK</span>
+          </div>
+          <div class="menu-bottom">
+            <span class="price-txt">Rs. 180</span>
+            <button class="btn btn-dark" onclick="showPage('p3')">+ Add</button>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-top">
+            <div><h3>Zinger Burger</h3><div class="menu-cat">Category: Fast Food</div></div>
+            <span class="stock-in">IN STOCK</span>
+          </div>
+          <div class="menu-bottom">
+            <span class="price-txt">Rs. 250</span>
+            <button class="btn btn-dark" onclick="showPage('p3')">+ Add</button>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-top">
+            <div><h3>Aloo Samosa (2 pcs)</h3><div class="menu-cat">Category: Snacks</div></div>
+            <span class="stock-in">IN STOCK</span>
+          </div>
+          <div class="menu-bottom">
+            <span class="price-txt">Rs. 70</span>
+            <button class="btn btn-dark" onclick="showPage('p3')">+ Add</button>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-top">
+            <div><h3>Fresh Mango Juice</h3><div class="menu-cat">Category: Juices & Drinks</div></div>
+            <span class="stock-out">OUT OF STOCK</span>
+          </div>
+          <div class="menu-bottom">
+            <span class="price-txt">Rs. 120</span>
+            <button class="btn btn-disabled" onclick="showPage('p2')">Unavailable</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:18px; text-align:right;">
+        <button class="btn btn-outline" onclick="showPage('p2')">Simulate Invalid QR (UC-1 Exception)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: UC-1 Exception -->
+  <section id="p2" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — QR Landing & Menu</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="alert-exc">
+        <h3>▲ Exception 1.1.E1: Invalid QR Code</h3>
+        <p>Unable to load daily menu or invalid QR code scanned.</p>
+        <button class="btn btn-dark" onclick="showPage('p1')">Scan QR Code Again</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="showPage('p1')">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: UC-2 Normal -->
+  <section id="p3" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Cart & Pickup Slot</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="section-title">Your Pre-Order Cart (Main Student Canteen Counter)</div>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>1</td><td>Rs. 180</td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>1</td><td>Rs. 70</td></tr>
+          <tr class="total-row"><td colspan="2">Total Bill</td><td>Rs. 250</td></tr>
+        </tbody>
+      </table>
+      <label class="sub-label">Choose Break Pickup Slot:</label>
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="slot-card">
+          <h4>First Recess (11:00 AM)</h4>
+          <p>Available (18/30 orders)</p>
+          <button class="btn btn-muted">✓ Selected</button>
+        </div>
+        <div class="slot-card">
+          <h4>Second Recess (01:15 PM)</h4>
+          <p>Available (12/25 orders)</p>
+          <button class="btn btn-outline" onclick="showPage('p4')">Select Second Recess</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <button class="btn btn-outline" onclick="showPage('p5')">Simulate Stock/Slot Error</button>
+        <button class="btn btn-green" onclick="showPage('p6')">Proceed to Checkout (First Recess) →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: UC-2 Alternative -->
+  <section id="p4" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Cart & Pickup Slot</h2>
+      <span class="flow-tag tag-alt">ALTERNATIVE FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="section-title">Your Pre-Order Cart (Main Student Canteen Counter)</div>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>1</td><td>Rs. 180</td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>1</td><td>Rs. 70</td></tr>
+          <tr class="total-row"><td colspan="2">Total Bill</td><td>Rs. 250</td></tr>
+        </tbody>
+      </table>
+      <label class="sub-label">Choose Break Pickup Slot:</label>
+      <div class="grid-2">
+        <div class="slot-card full">
+          <h4>First Recess (11:00 AM)</h4>
+          <p style="color:#dc2626; font-weight:700;">SLOT FULL (30/30)</p>
+          <button class="btn btn-outline" disabled>Select First Recess</button>
+        </div>
+        <div class="slot-card">
+          <h4>Second Recess (01:15 PM)</h4>
+          <p>Available (12/25 orders)</p>
+          <button class="btn btn-muted">✓ Select Second Recess</button>
+        </div>
+      </div>
+      <div class="alert-alt">
+        <strong>Alternative Flow 2.1:</strong> First Recess has reached maximum order capacity (30/30). Please select Second Recess to continue checkout.
+      </div>
+      <div style="text-align:right;">
+        <button class="btn btn-green" onclick="showPage('p6')">Proceed to Checkout (Second Recess) →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: UC-2 Exception -->
+  <section id="p5" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Cart & Pickup Slot</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="section-title">Your Pre-Order Cart (Main Student Canteen Counter)</div>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>1</td><td>Rs. 180</td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>1</td><td>Rs. 70</td></tr>
+          <tr class="total-row"><td colspan="2">Total Bill</td><td>Rs. 250</td></tr>
+        </tbody>
+      </table>
+      <div class="alert-exc">
+        <h3>Exception 2.1.E1: Selected item is Out of Stock or all pickup slots are full.</h3>
+        <button class="btn btn-outline" onclick="showPage('p1')">Choose Other Items</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="showPage('p1')">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: UC-3 Normal -->
+  <section id="p6" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Student Info & Online Payment</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="section-title">Student / Teacher Identification (No Registration)</div>
+      <div class="grid-3">
+        <div><label class="sub-label">Full Name *</label><input class="input-box" value="Adan Mudassar"></div>
+        <div><label class="sub-label">Roll Number *</label><input class="input-box" value="241137"></div>
+        <div><label class="sub-label">Class / Dept *</label><input class="input-box" value="BSCS-5th"></div>
+      </div>
+      <label class="sub-label">Select Online Payment Method (Cash Not Allowed):</label>
+      <div class="pay-methods">
+        <div class="pay-opt selected">JazzCash Wallet</div>
+        <div class="pay-opt" onclick="showPage('p7')">Easypaisa Wallet</div>
+        <div class="pay-opt" onclick="showPage('p7')">Debit / Credit Card</div>
+      </div>
+      <label class="sub-label">JazzCash Account / Card Number:</label>
+      <input class="input-box" value="0300-1234567">
+      <div style="display:flex; justify-content:space-between;">
+        <button class="btn btn-outline" onclick="showPage('p8')">Simulate Payment Error</button>
+        <button class="btn btn-green" onclick="showPage('p9')">Pay Rs. 250 Online & Place Order</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 7: UC-3 Alternative -->
+  <section id="p7" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Student Info & Online Payment</h2>
+      <span class="flow-tag tag-alt">ALTERNATIVE FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="section-title">Student / Teacher Identification (No Registration)</div>
+      <div class="grid-3">
+        <div><label class="sub-label">Full Name *</label><input class="input-box" value="Adan Mudassar"></div>
+        <div><label class="sub-label">Roll Number *</label><input class="input-box" value="241137"></div>
+        <div><label class="sub-label">Class / Dept *</label><input class="input-box" value="BSCS-5th"></div>
+      </div>
+      <label class="sub-label">Select Online Payment Method (Cash Not Allowed):</label>
+      <div class="pay-methods">
+        <div class="pay-opt busy">JazzCash Wallet (Busy)</div>
+        <div class="pay-opt selected">Easypaisa Wallet</div>
+        <div class="pay-opt" onclick="showPage('p6')">Debit / Credit Card</div>
+      </div>
+      <label class="sub-label">Easypaisa Account / Card Number:</label>
+      <input class="input-box" value="0300-1234567">
+      <div class="alert-alt">
+        <strong>Alternative Flow 3.1:</strong> JazzCash gateway is temporarily busy. Please switch to Easypaisa or Card to complete payment.
+      </div>
+      <div style="text-align:right;">
+        <button class="btn btn-green" onclick="showPage('p9')">Pay Rs. 250 Online & Place Order</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 8: UC-3 Exception -->
+  <section id="p8" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Student Info & Online Payment</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div class="section-title">Student / Teacher Identification (No Registration)</div>
+      <div class="grid-3">
+        <div><label class="sub-label">Full Name *</label><input class="input-box" value="Adan Mudassar"></div>
+        <div><label class="sub-label">Roll Number *</label><input class="input-box" value="241137"></div>
+        <div><label class="sub-label">Class / Dept *</label><input class="input-box" value="BSCS-5th"></div>
+      </div>
+      <div class="alert-exc">
+        <h3>Exception 3.1.E1: Please enter all required information (Name, Roll No, Class) or online payment failed. (Cash payment is not available).</h3>
+        <button class="btn btn-dark" onclick="showPage('p6')">Retry Online Payment</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="showPage('p1')">EXIT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 9: UC-4 Normal -->
+  <section id="p9" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Digital Receipt & Live Status</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p9')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p13')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p14')">EXCEPTION FLOW</button>
+      </div>
+      <div class="confirm-box">
+        <div>
+          <div style="color:#15803d; font-size:12px; font-weight:700;">✓ PAYMENT CONFIRMED (JazzCash)</div>
+          <div style="font-size:20px; font-weight:800; margin:4px 0;">Order Token: #104</div>
+          <div style="font-size:13px; color:#334155;">Adan Mudassar • First Recess</div>
+        </div>
+        <button class="btn btn-outline" onclick="showPage('p12')">Download Receipt</button>
+      </div>
+      <label class="sub-label">Live Order Status Tracker</label>
+      <div class="grid-3" style="margin:12px 0 22px;">
+        <div class="step-box"><strong>1. Pending</strong><div style="font-size:12px; margin-top:4px;">Order Received</div></div>
+        <div class="step-box active-step"><strong>2. Preparing</strong><div style="font-size:12px; margin-top:4px;">Kitchen Cooking</div></div>
+        <div class="step-box"><strong>3. Ready</strong><div style="font-size:12px; margin-top:4px;">Collect at Counter</div></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Current Status: PREPARING | Paid: Rs. 250</strong>
+        <button class="btn btn-amber" onclick="showPage('p10')">Change / Cancel Order (5 min)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 10: UC-5 Normal -->
+  <section id="p10" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Modify / Cancel Order</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p10')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p15')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p16')">EXCEPTION FLOW</button>
+      </div>
+      <div class="alert-alt">⏱ Time Remaining to Modify/Cancel: <strong>03:42 mins</strong> (Status: Pending)</div>
+      <div class="section-title" style="font-size:15px;">Modify Order Items (#104)</div>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>1</td><td><button class="btn btn-blue" style="padding:4px 10px;">+</button> <button class="btn btn-red" style="padding:4px 10px;">-</button></td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>1</td><td><button class="btn btn-blue" style="padding:4px 10px;">+</button> <button class="btn btn-red" style="padding:4px 10px;">-</button></td></tr>
+        </tbody>
+      </table>
+      <button class="btn btn-green" onclick="showPage('p9')">Save Changes</button>
+      <button class="btn btn-red" style="margin-left:8px;" onclick="showPage('p16')">Cancel Order & Refund</button>
+    </div>
+  </section>
+
+  <!-- PAGE 11: UC-6 Normal -->
+  <section id="p11" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Admin Panel — Menu & Stock Management</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p11')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p17')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p18')">EXCEPTION FLOW</button>
+      </div>
+      <div class="section-title" style="font-size:15px;">Canteen Menu & Stock Control</div>
+      <div class="grid-3">
+        <input class="input-box" placeholder="Food Item Name">
+        <input class="input-box" placeholder="Price (Rs.)">
+        <button class="btn btn-blue" style="height:42px;" onclick="showPage('p17')">+ Add Food Item</button>
+      </div>
+      <table>
+        <thead><tr><th>Item Name</th><th>Price</th><th>Stock Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>Rs. 180</td><td class="stock-in">In Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+          <tr><td>Zinger Burger</td><td>Rs. 250</td><td class="stock-in">In Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>Rs. 70</td><td class="stock-in">In Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+          <tr><td>Fresh Mango Juice</td><td>Rs. 120</td><td class="stock-out">Out of Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PAGE 12: UC-4 Receipt Detail -->
+  <section id="p12" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Digital Payment Receipt</h2>
+      <span class="flow-tag tag-normal">RECEIPT VIEW</span>
+    </div>
+    <div class="screen-body">
+      <div class="receipt-card">
+        <div class="receipt-head">
+          <h3>SMART CAMPUS CANTEEN</h3>
+          <div style="font-size:12px; opacity:0.9;">DIGITAL PAYMENT RECEIPT</div>
+        </div>
+        <div class="receipt-success">✓ PAYMENT SUCCESSFUL</div>
+        <div class="receipt-meta">
+          <div><strong>Receipt No:</strong> RCPT-00104</div>
+          <div><strong>Order Token:</strong> #104</div>
+          <div><strong>Date:</strong> 12 Dec 2026</div>
+          <div><strong>Student Name:</strong> Adan Mudassar</div>
+          <div><strong>Roll Number:</strong> 241137</div>
+          <div><strong>Class:</strong> BSCS-5th</div>
+          <div><strong>Pickup Slot:</strong> First Recess (11:00 AM)</div>
+        </div>
+        <div style="padding:12px 16px;">
+          <table>
+            <thead><tr><th>ITEM</th><th>QTY</th><th>PRICE</th></tr></thead>
+            <tbody>
+              <tr><td>Chicken Biryani</td><td>1</td><td>Rs. 180</td></tr>
+              <tr><td>Aloo Samosa (2 pcs)</td><td>1</td><td>Rs. 70</td></tr>
+              <tr><td colspan="2">Subtotal:</td><td>Rs. 250</td></tr>
+              <tr class="total-row"><td colspan="2">Total Paid:</td><td>Rs. 250</td></tr>
+            </tbody>
+          </table>
+          <div style="text-align:center;">
+            <button class="btn btn-dark" onclick="showPage('p9')">← Back to Order Tracking</button>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="btn btn-blue" onclick="window.print()">Download Pdf</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="window.print()">Print Receipt</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 13: UC-4 Alternative -->
+  <section id="p13" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Digital Receipt & Live Status</h2>
+      <span class="flow-tag tag-alt">ALTERNATIVE FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p9')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p13')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p14')">EXCEPTION FLOW</button>
+      </div>
+      <div class="confirm-box">
+        <div>
+          <div style="color:#15803d; font-size:12px; font-weight:700;">✓ PAYMENT CONFIRMED (JazzCash)</div>
+          <div style="font-size:20px; font-weight:800; margin:4px 0;">Order Token: #104</div>
+          <div style="font-size:13px; color:#334155;">Adan Mudassar • First Recess</div>
+        </div>
+        <button class="btn btn-outline" onclick="showPage('p12')">Download Receipt</button>
+      </div>
+      <div class="grid-3" style="margin:12px 0 22px;">
+        <div class="step-box"><strong>1. Pending</strong><div style="font-size:12px; margin-top:4px;">Order Received</div></div>
+        <div class="step-box active-step"><strong>2. Preparing</strong><div style="font-size:12px; margin-top:4px;">Kitchen Cooking</div></div>
+        <div class="step-box"><strong>3. Ready</strong><div style="font-size:12px; margin-top:4px;">Collect at Counter</div></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Current Status: PREPARING | Paid: Rs. 250</strong>
+        <button class="btn btn-amber" onclick="showPage('p10')">Change / Cancel Order (5 min)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 14: UC-4 Exception -->
+  <section id="p14" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Digital Receipt & Live Status</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p9')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p13')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p14')">EXCEPTION FLOW</button>
+      </div>
+      <div class="alert-exc">
+        <h3>▲ Exception 4.1.E1: Connection Error</h3>
+        <p>Unable to refresh order status due to internet connection issue</p>
+        <button class="btn btn-blue" onclick="showPage('p9')">Refresh Screen</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="showPage('p1')">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 15: UC-5 Alternative -->
+  <section id="p15" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Modify / Cancel Order</h2>
+      <span class="flow-tag tag-alt">ALTERNATIVE FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p10')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p15')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p16')">EXCEPTION FLOW</button>
+      </div>
+      <div class="alert-alt">⏱ Time Remaining to Modify/Cancel: <strong>03:42 mins</strong> (Status: Pending)</div>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>1</td><td><button class="btn btn-blue" style="padding:4px 10px;">+</button> <button class="btn btn-red" style="padding:4px 10px;">-</button></td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>1</td><td><button class="btn btn-blue" style="padding:4px 10px;">+</button> <button class="btn btn-red" style="padding:4px 10px;">-</button></td></tr>
+        </tbody>
+      </table>
+      <button class="btn btn-green" onclick="showPage('p9')">Save Changes</button>
+      <button class="btn btn-red" style="margin-left:8px;" onclick="showPage('p16')">Cancel Order & Refund</button>
+    </div>
+  </section>
+
+  <!-- PAGE 16: UC-5 Exception -->
+  <section id="p16" class="screen">
+    <div class="screen-header">
+      <h2>Smart Campus Canteen — Modify / Cancel Order</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p10')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p15')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p16')">EXCEPTION FLOW</button>
+      </div>
+      <div class="alert-exc">
+        <h3>▲ Exception 5.1.E1: Connection Error</h3>
+        <p>Order cannot be changed or cancelled after 5 minutes or once food preparation has started.</p>
+        <button class="btn btn-blue" onclick="showPage('p9')">Return to Order Tracking</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="showPage('p1')">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 17: UC-6 Alternative -->
+  <section id="p17" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Admin Panel — Menu & Stock Management</h2>
+      <span class="flow-tag tag-alt">ALTERNATIVE FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p11')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p17')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p18')">EXCEPTION FLOW</button>
+      </div>
+      <table>
+        <thead><tr><th>Item Name</th><th>Price</th><th>Stock Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>Rs. 180</td><td class="stock-in">In Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+          <tr><td>Zinger Burger</td><td>Rs. 250</td><td class="stock-in">In Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>Rs. 70</td><td class="stock-in">In Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+          <tr><td>Fresh Mango Juice</td><td>Rs. 120</td><td class="stock-out">Out of Stock</td><td><button class="btn btn-outline">Toggle Stock</button> <button class="btn btn-red">Delete</button></td></tr>
+        </tbody>
+      </table>
+      <div class="alert-alt">
+        <strong>Alternative Flow 6.1:</strong> Food item already exists in the menu. Existing item details opened for price/stock editing.
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 18: UC-6 Exception -->
+  <section id="p18" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Admin Panel — Menu & Stock Management</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p11')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p17')">ALTERNATIVE FLOW</button>
+        <button class="flow-pill" onclick="showPage('p18')">EXCEPTION FLOW</button>
+      </div>
+      <div class="alert-exc">
+        <h3>Exception 6.1.E1: Invalid item details or database connection error. Please re-enter valid details.</h3>
+        <button class="btn btn-outline" onclick="showPage('p11')">Back to Menu Control</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 19: UC-7 Normal -->
+  <section id="p19" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Kitchen Queue — Incoming Pre-Orders</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p19')">Normal Flow</button>
+        <button class="flow-pill" onclick="showPage('p20')">Exception Flow</button>
+      </div>
+      <div class="section-title" style="font-size:15px;">Incoming Pre-Orders Queue</div>
+      <table>
+        <thead><tr><th>Token</th><th>Student</th><th>Slot</th><th>Status</th><th>Update Action</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>#104</strong></td>
+            <td>Adan Mudassar (241137)</td>
+            <td>First Recess</td>
+            <td style="color:#2563eb; font-weight:700;">Preparing</td>
+            <td>
+              <button class="btn btn-blue">Accept (Preparing)</button>
+              <button class="btn btn-green" style="margin-left:6px;" onclick="showPage('p21')">Mark Ready & Notify</button>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>#105</strong></td>
+            <td>Aman Fatima (241143)</td>
+            <td>First Recess</td>
+            <td style="color:#d97706; font-weight:700;">Pending</td>
+            <td><button class="btn btn-blue">Accept</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PAGE 20: UC-7 Exception -->
+  <section id="p20" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Kitchen Queue — Incoming Pre-Orders</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p19')">Normal Flow</button>
+        <button class="flow-pill" onclick="showPage('p20')">Exception Flow</button>
+      </div>
+      <div class="alert-exc">
+        <h3>Exception 7.1.E1: Queue Empty</h3>
+        <p>No new orders available in the queue.</p>
+        <button class="btn btn-blue" onclick="showPage('p19')">Refresh Order List</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="showPage('p19')">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 21: UC-8 Normal -->
+  <section id="p21" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Pickup Counter — Token Verification</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p21')">Normal Flow</button>
+        <button class="flow-pill" onclick="showPage('p22')">Exception Flow</button>
+      </div>
+      <div class="section-title" style="font-size:15px;">Pickup Counter — Token Verification</div>
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:18px; flex-wrap:wrap;">
+        <input class="input-box" style="width:180px; margin-bottom:0;" value="#104">
+        <button class="btn btn-blue" onclick="showPage('p21')">Verify Token</button>
+        <button class="btn btn-amber" onclick="showPage('p22')">Simulate Used / Invalid Token</button>
+      </div>
+      <div style="border:1.5px solid #16a34a; background:#f0fdf4; border-radius:8px; padding:18px;">
+        <div style="font-weight:700; margin-bottom:8px;">Token #104 is Valid. <span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:4px; margin-left:8px;">Payment: PAID</span></div>
+        <div style="font-size:13px; margin-bottom:14px;">Student: Adan Mudassar (Roll: 241137) / Items: 1x Chicken Biryani, 1x Aloo Samosa</div>
+        <button class="btn btn-green" onclick="showPage('p19')">Confirm Hand Over</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 22: UC-8 Exception -->
+  <section id="p22" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Pickup Counter — Token Verification</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p21')">Normal Flow</button>
+        <button class="flow-pill" onclick="showPage('p22')">Exception Flow</button>
+      </div>
+      <div class="alert-exc">
+        <h3>Exception 8.1.E1: Invalid or Used Token</h3>
+        <p>Invalid token number or order has already been handed over.</p>
+        <button class="btn btn-blue" onclick="showPage('p21')">Enter Another Token</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 23: UC-9 Normal -->
+  <section id="p23" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Admin — Break Slot Capacity</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p23')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p24')">EXCEPTION FLOW</button>
+      </div>
+      <div class="section-title" style="font-size:15px;">Configure Maximum Orders per Break Slot</div>
+      <label class="sub-label">Select Pickup Slot:</label>
+      <select class="select-box">
+        <option>First Recess</option>
+        <option>Second Recess</option>
+      </select>
+      <label class="sub-label">Maximum Allowed Orders:</label>
+      <input class="input-box" value="30">
+      <button class="btn btn-green" onclick="showPage('p23')">Save Slot Limit</button>
+    </div>
+  </section>
+
+  <!-- PAGE 24: UC-9 Exception -->
+  <section id="p24" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Admin — Break Slot Capacity</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p23')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p24')">EXCEPTION FLOW</button>
+      </div>
+      <div class="section-title" style="font-size:15px;">Configure Maximum Orders per Break Slot</div>
+      <label class="sub-label">Select Pickup Slot:</label>
+      <select class="select-box"><option>First Recess</option></select>
+      <label class="sub-label">Maximum Allowed Orders:</label>
+      <input class="input-box" value="-5">
+      <button class="btn btn-green" onclick="showPage('p23')">Save Slot Limit</button>
+      <div class="alert-exc">
+        <h3>Exception 9.1.E1: Please enter a valid positive number for slot order limit.</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 25: UC-10 Normal -->
+  <section id="p25" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Admin Panel — Daily Sales Summary</h2>
+      <span class="flow-tag tag-normal">NORMAL FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p25')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p26')">EXCEPTION FLOW</button>
+      </div>
+      <div class="section-title" style="font-size:15px;">Daily Sales Summary Report (Today)</div>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="stat-card"><h4>Total Orders</h4><div class="num" style="color:#2563eb;">48</div></div>
+        <div class="stat-card"><h4>Total Revenue</h4><div class="num" style="color:#16a34a;">Rs. 9,450</div></div>
+        <div class="stat-card"><h4>Cancelled Orders</h4><div class="num" style="color:#dc2626;">03</div></div>
+      </div>
+      <label class="sub-label">Items Sold Breakdown</label>
+      <table>
+        <thead><tr><th>Food Item</th><th>Quantity Sold</th><th>Revenue</th></tr></thead>
+        <tbody>
+          <tr><td>Chicken Biryani</td><td>22</td><td>Rs. 3,960</td></tr>
+          <tr><td>Zinger Burger</td><td>14</td><td>Rs. 3,500</td></tr>
+          <tr><td>Aloo Samosa (2 pcs)</td><td>20</td><td>Rs. 1,400</td></tr>
+          <tr><td>Fresh Mango Juice</td><td>5</td><td>Rs. 600</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PAGE 26: UC-10 Exception -->
+  <section id="p26" class="screen">
+    <div class="screen-header">
+      <h2>Canteen Manager Admin Panel — Daily Sales Summary</h2>
+      <span class="flow-tag tag-exc">EXCEPTION FLOW</span>
+    </div>
+    <div class="screen-body">
+      <div style="margin-bottom:14px; display:flex; gap:8px;">
+        <button class="flow-pill" onclick="showPage('p25')">NORMAL FLOW</button>
+        <button class="flow-pill" onclick="showPage('p26')">EXCEPTION FLOW</button>
+      </div>
+      <div class="alert-exc">
+        <h3>Exception 10.1.E1: No Records Found</h3>
+        <p>No orders or sales recorded for today yet.</p>
+        <button class="btn btn-blue" onclick="showPage('p25')">Refresh Report</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="showPage('p1')">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-nav">
+    <button class="btn btn-outline" onclick="stepPage(-1)">← Previous Screen</button>
+    <button class="btn btn-dark" onclick="stepPage(1)">Next Screen →</button>
+  </div>
+</main>
+
+<script>
+  const order = [
+    'p1','p2','p3','p4','p5','p6','p7','p8','p9','p10',
+    'p11','p12','p13','p14','p15','p16','p17','p18','p19','p20',
+    'p21','p22','p23','p24','p25','p26'
+  ];
+
+  function showPage(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+    const btn = document.querySelector(`.nav-btn[data-page="${id}"]`);
+    if (btn) {
+      btn.classList.add('active');
+
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stepPage(delta) {
+    const active = document.querySelector('.screen.active');
+    const idx = order.indexOf(active ? active.id : 'p1');
+    const nextIdx = (idx + delta + order.length) % order.length;
+    showPage(order[nextIdx]);
+  }
+</script>
+</body>
+</html>
